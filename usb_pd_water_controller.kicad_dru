@@ -1,0 +1,54 @@
+(version 1)
+
+# =========================================================================
+# JLCPCB UNIFIED DRC RULES FOR KICAD
+# Safe for 2-Layer and Multi-Layer boards (5-mil / 0.127mm baseline)
+# =========================================================================
+
+# 1. TRACE WIDTH & GLOBAL CLEARANCE
+(rule "JLCPCB: Minimum Trace Width"
+  (constraint track_width (min 0.127mm))
+  (condition "A.Type == 'track'"))
+
+(rule "JLCPCB: Global Clearance"
+  (constraint clearance (min 0.127mm))
+  (condition "A.Type == 'track' || A.Type == 'pad' || A.Type == 'zone' || A.Type == 'via'"))
+
+# 2. VIAS & HOLES
+(rule "JLCPCB: Minimum Via Hole and Diameter"
+  (constraint hole (min 0.3mm))
+  (constraint via_diameter (min 0.6mm))
+  (condition "A.Type == 'via'"))
+
+(rule "JLCPCB: Hole to Hole Clearance"
+  (constraint hole_clearance (min 0.5mm))
+  (condition "A.Type == 'hole'"))
+
+(rule "JLCPCB: NPTH to Copper Clearance"
+  (constraint hole_clearance (min 0.254mm))
+  (condition "A.Pad_Type == 'NPTH, mechanical' && (B.Type == 'track' || B.Type == 'pad' || B.Type == 'zone')"))
+
+# 3. EDGE CLEARANCES
+(rule "JLCPCB: Copper to Board Outline"
+  (constraint edge_clearance (min 0.3mm))
+  (condition "A.Type == 'track' || A.Type == 'pad' || A.Type == 'zone' || A.Type == 'via'"))
+
+# 4. SILKSCREEN METRICS & CLEARANCE
+(rule "JLCPCB: Minimum Silkscreen Text Size"
+  (constraint text_thickness (min 0.15mm))
+  (constraint text_height (min 1.0mm))
+  (layer "*.Silkscreen"))
+
+(rule "JLCPCB: Pad to Silkscreen Clearance"
+  (constraint silk_clearance (min 0.15mm))
+  (condition "A.Type == 'pad' && (B.Type == 'text' || B.Type == 'graphic')"))
+
+# 5. HIGH-YIELD VIA-TO-TRACK OVERRIDE
+(rule "JLCPCB: Via to Track Clearance"
+  (constraint clearance (min 0.254mm))
+  (condition "A.Type == 'via' && B.Type == 'track'"))
+
+# 6. ANNULAR RING (Hole to Pad Edge)
+(rule "JLCPCB: Minimum Annular Ring"
+  (constraint annular_width (min 0.15mm))
+  (condition "A.Type == 'via' || A.Type == 'pad'"))
